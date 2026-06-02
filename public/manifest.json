@@ -1,0 +1,16 @@
+{
+  "name": "Andaman Fiesta — 17 Years of Island Expertise",
+  "short_name": "Fiesta",
+  "description": "Book Andaman tours and island packages.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0c2340",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

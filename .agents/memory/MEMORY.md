@@ -1,0 +1,1 @@
+- [Windows → Linux node_modules fix](node-modules-platform.md) — node_modules built on Windows needs rollup/esbuild Linux binaries reinstalled on Replit.

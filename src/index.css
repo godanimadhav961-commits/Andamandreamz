@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand Palette */
+    --ocean-deep: 200 80% 18%;
+    --ocean-mid: 196 72% 32%;
+    --ocean-teal: 186 62% 42%;
+    --ocean-light: 186 55% 65%;
+
+    --coral: 14 85% 62%;
+    --coral-light: 14 90% 75%;
+
+    --gold: 40 90% 58%;
+    --gold-light: 44 95% 72%;
+
+    --sand: 38 42% 88%;
+    --sand-dark: 32 30% 76%;
+
+    /* Semantic Tokens — Light Mode */
+    --background: 38 30% 97%;
+    --foreground: 200 60% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 200 60% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 60% 12%;
+
+    --primary: 196 72% 32%;
+    --primary-light: 196 65% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 38 42% 88%;
+    --secondary-foreground: 200 60% 18%;
+
+    --muted: 200 20% 93%;
+    --muted-foreground: 200 20% 45%;
+
+    --accent: 14 85% 62%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 200 20% 88%;
+    --input: 200 20% 88%;
+    --ring: 196 72% 32%;
+
+    --radius: 0.75rem;
+
+    /* Custom gradients */
+    --gradient-ocean: linear-gradient(135deg, hsl(200, 80%, 18%), hsl(186, 62%, 42%));
+    --gradient-sunset: linear-gradient(135deg, hsl(14, 85%, 62%), hsl(40, 90%, 58%));
+    --gradient-hero: linear-gradient(180deg, hsla(200, 80%, 8%, 0.2) 0%, hsla(200, 80%, 8%, 0.6) 60%, hsla(200, 80%, 8%, 0.9) 100%);
+    --gradient-card: linear-gradient(180deg, transparent 40%, hsla(200, 80%, 8%, 0.9) 100%);
+    --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 100%, 0.15), hsla(0, 0%, 100%, 0.05));
+
+    /* Shadows */
+    --shadow-ocean: 0 20px 60px -10px hsla(196, 72%, 32%, 0.35);
+    --shadow-gold: 0 8px 30px -5px hsla(40, 90%, 58%, 0.4);
+    --shadow-card: 0 25px 50px -12px hsla(200, 80%, 8%, 0.25);
+    --shadow-glass: 0 8px 32px 0 hsla(200, 80%, 8%, 0.2);
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 210 50% 7%;
+    --foreground: 38 30% 95%;
+
+    --card: 210 45% 10%;
+    --card-foreground: 38 30% 95%;
+
+    --popover: 210 45% 10%;
+    --popover-foreground: 38 30% 95%;
+
+    --primary: 186 62% 52%;
+    --primary-light: 186 55% 65%;
+    --primary-foreground: 210 50% 7%;
+
+    --secondary: 210 40% 15%;
+    --secondary-foreground: 38 30% 90%;
+
+    --muted: 210 35% 14%;
+    --muted-foreground: 200 20% 60%;
+
+    --accent: 14 85% 62%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 35% 18%;
+    --input: 210 35% 18%;
+    --ring: 186 62% 52%;
+
+    /* Brand Colors in Dark Mode */
+    --ocean-deep: 200 80% 12%;
+    --ocean-mid: 196 72% 32%;
+    --ocean-teal: 186 62% 52%;
+    --ocean-light: 186 55% 75%;
+
+    --coral: 14 85% 62%;
+    --coral-light: 14 90% 75%;
+
+    --gold: 40 90% 58%;
+    --gold-light: 44 95% 72%;
+
+    --sand: 38 42% 15%;
+    --sand-dark: 32 30% 25%;
+
+    --gradient-ocean: linear-gradient(135deg, hsl(210, 50%, 7%), hsl(196, 60%, 22%));
+    --gradient-hero: linear-gradient(180deg, hsla(210, 60%, 5%, 0.1) 0%, hsla(210, 60%, 5%, 0.65) 60%, hsla(210, 60%, 5%, 0.95) 100%);
+    --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 100%, 0.08), hsla(0, 0%, 100%, 0.03));
+
+    --shadow-ocean: 0 20px 60px -10px hsla(186, 62%, 42%, 0.25);
+    --shadow-card: 0 25px 50px -12px hsla(210, 60%, 5%, 0.5);
+
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+@layer utilities {
+  /* Custom cursor glow */
+  .cursor-glow {
+    cursor: none;
+  }
+
+  /* Ripple effect */
+  .ripple {
+    position: relative;
+    overflow: hidden;
+  }
+  .ripple::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, hsla(0,0%,100%,0.25) 0%, transparent 70%);
+    transform: scale(0);
+    opacity: 0;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+    pointer-events: none;
+  }
+  .ripple:active::after {
+    transform: scale(2.5);
+    opacity: 1;
+    transition: transform 0s, opacity 0s;
+  }
+
+  /* Smooth section reveal */
+  .section-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .section-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .font-display {
+    font-family: 'Playfair Display', serif;
+  }
+
+  .glass {
+    background: var(--gradient-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid hsla(0, 0%, 100%, 0.15);
+  }
+
+  .glass-dark {
+    background: hsla(210, 50%, 7%, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid hsla(186, 62%, 52%, 0.2);
+  }
+
+  .text-gradient-ocean {
+    background: var(--gradient-ocean);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-sunset {
+    background: var(--gradient-sunset);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .shadow-ocean {
+    box-shadow: var(--shadow-ocean);
+  }
+
+  .shadow-gold {
+    box-shadow: var(--shadow-gold);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .glow-teal {
+    box-shadow: 0 0 30px hsla(186, 62%, 52%, 0.5), 0 0 60px hsla(186, 62%, 52%, 0.2);
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 30px hsla(40, 90%, 58%, 0.5), 0 0 60px hsla(40, 90%, 58%, 0.2);
+  }
+
+  .card-hover {
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-card);
+  }
+}
