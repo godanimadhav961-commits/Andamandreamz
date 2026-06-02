@@ -1,1 +1,5 @@
 - [Windows → Linux node_modules fix](node-modules-platform.md) — node_modules built on Windows needs rollup/esbuild Linux binaries reinstalled on Replit.
+- [Payment idempotency](payment-idempotency.md) — uses `payment_events` table (event_id + provider unique key); `transition_payment_state` RPC drives the state machine; inventory failure → MANUAL_REVIEW_PENDING.
+- [Terms acceptance flow](terms-acceptance.md) — termsAccepted must be true before checkout proceeds; edge function returns 422 if missing; client IP captured via ipify.org; stored on bookings with terms_version.
+- [Code splitting pattern](code-splitting.md) — App.tsx uses React.lazy for all non-LCP routes; only Index + AdminLogin are eager; AdminPageSkeleton for admin, SkeletonPage for public routes; gcTime not cacheTime in TanStack Query v5.
+- [Realtime alerts](realtime-alerts.md) — RealtimeAlertsProvider wraps entire app in App.tsx; subscribes to traveler_alerts + schedule_overrides; exponential backoff reconnect (2/4/8/16/30s); alerts cached to localStorage key `andaman-alerts-cache`.

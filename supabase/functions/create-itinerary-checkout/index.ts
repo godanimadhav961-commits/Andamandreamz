@@ -41,6 +41,10 @@ type Body = {
   upsellOfferIds?: string[];
   depositMode?: boolean;
   notes?: string;
+  // Prompt 20: legal terms acceptance
+  termsAccepted?: boolean;
+  termsAcceptedAt?: string;
+  acceptedIp?: string;
 };
 
 function bad(message: string, status = 400) {
@@ -81,6 +85,7 @@ Deno.serve(async (req) => {
       guestName, guestEmail, guestPhone,
       startDate, endDate, travelerCount, hotelTier,
       segments, upsellOfferIds = [], depositMode = true, notes,
+      termsAccepted = false, termsAcceptedAt, acceptedIp,
     } = body;
 
     // Validate inputs
@@ -91,6 +96,11 @@ Deno.serve(async (req) => {
     if (new Date(endDate) < new Date(startDate)) return bad("End date must be after start date");
     if (!travelerCount || travelerCount < 1) return bad("Invalid traveler count");
     if (!segments || segments.length === 0) return bad("No segments provided");
+
+    // Require explicit terms acceptance (Prompt 20)
+    if (!termsAccepted) {
+      return bad("You must accept the Weather & Ferry Interruption Terms to proceed.", 422);
+    }
 
     // Server-side price — never trust client
     const totalPrice = await recalculatePrice(segments, upsellOfferIds, travelerCount);
@@ -115,6 +125,11 @@ Deno.serve(async (req) => {
         booking_status: "PENDING",
         payment_status: "PENDING",
         notes: notes?.slice(0, 1000) ?? null,
+        // Terms acceptance audit fields (Prompt 20)
+        terms_accepted:    true,
+        terms_accepted_at: termsAcceptedAt ?? new Date().toISOString(),
+        terms_version:     "1.0.0",
+        accepted_ip:       acceptedIp ?? null,
       })
       .select()
       .single();

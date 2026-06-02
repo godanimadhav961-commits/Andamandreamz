@@ -9,6 +9,10 @@ type CheckoutInput = {
   notes?: string;
   upsellOfferIds?: string[];
   depositMode?: boolean;
+  // Legal terms acceptance (Prompt 20)
+  termsAccepted?: boolean;
+  termsAcceptedAt?: string;   // ISO-8601 timestamp from client
+  acceptedIp?: string;        // client public IP captured at accept-time
 };
 
 type CheckoutResult = {
@@ -38,18 +42,22 @@ export function useItineraryCheckout(itinerary: GeneratedItinerary | null) {
           "create-itinerary-checkout",
           {
             body: {
-              guestName: input.guestName,
-              guestEmail: input.guestEmail,
-              guestPhone: input.guestPhone,
-              startDate: itinerary.start_date,
-              endDate: itinerary.end_date,
-              travelerCount: itinerary.traveler_count,
-              hotelTier: itinerary.hotel_tier,
-              totalPrice: itinerary.total_price,
-              segments: itinerary.segments,
-              upsellOfferIds: input.upsellOfferIds ?? [],
-              depositMode: input.depositMode ?? true,
-              notes: input.notes,
+              guestName:       input.guestName,
+              guestEmail:      input.guestEmail,
+              guestPhone:      input.guestPhone,
+              startDate:       itinerary.start_date,
+              endDate:         itinerary.end_date,
+              travelerCount:   itinerary.traveler_count,
+              hotelTier:       itinerary.hotel_tier,
+              totalPrice:      itinerary.total_price,
+              segments:        itinerary.segments,
+              upsellOfferIds:  input.upsellOfferIds ?? [],
+              depositMode:     input.depositMode ?? true,
+              notes:           input.notes,
+              // Terms acceptance
+              termsAccepted:    input.termsAccepted ?? false,
+              termsAcceptedAt:  input.termsAcceptedAt,
+              acceptedIp:       input.acceptedIp,
             },
           }
         );

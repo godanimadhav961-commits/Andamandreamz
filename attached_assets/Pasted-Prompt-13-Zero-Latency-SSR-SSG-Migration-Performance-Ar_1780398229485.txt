@@ -1,0 +1,85 @@
+Prompt 13: Zero-Latency SSR/SSG Migration (Performance Architecture)
+code
+Text
+We need to fulfill the "Zero-Latency Booking Velocity" requirement. The current React/Vite client-side single-page app (SPA) suffers from layout shifts and slower initial loads on slow mobile networks (common in the Andaman islands). 
+
+To solve this without a complete rewrite, we will implement a hybrid rendering strategy:
+1. Identify all marketing, package detail, and landing routes that should be statically pre-rendered (SSG) or server-side rendered (SSR) to maximize SEO and initial paint speeds.
+2. Configure a Vite-based SSG framework (such as Vite-plugin-ssr / Vike, or migrate the router to a layout-optimized structure) or implement React Router v9's framework-mode SSR.
+3. Decouple dynamic client-side paths (like /admin, /checkout, and /dream-trip) to load as lightweight, client-side modules with instantaneous page-transition skeleton loaders.
+4. Set up caching headers (Stale-While-Revalidate) for API routes fetching package pricing and dynamic schedules.
+5. Provide a step-by-step guide to run this build successfully, ensuring there are no 'window is not defined' or hydration mismatch errors.
+Prompt 14: Deterministic Itinerary & Multi-Island Route Solver (The Routing Engine)
+code
+Text
+Prompt 15: Concurrency-Hardened Database Lock Engine (Inventory Sovereignty)
+code
+Text
+We must prevent double-bookings under high concurrency (e.g., when two different users check out the same cab driver or hotel room slot simultaneously).
+
+Implement transaction blocks and explicit locking in Supabase:
+1. Write a PostgreSQL function or transition block that handles the booking finalization.
+2. Use 'SELECT ... FOR UPDATE' on the 'cab_availability' and 'hotel_checkin_slots' tables to lock the exact rows being booked during the checkout transaction.
+3. If the row is locked by another pending transaction, set a 5-second timeout. If the timeout expires or inventory is no longer available, abort the transaction, rollback any partially completed actions, and return a clean JSON error payload identifying the exact resource that is sold out.
+4. Write a Postgres test script (using pgTAP or raw SQL transactions in parallel sessions) that simulates 10 concurrent requests trying to book a single, highly limited cab route at the exact same millisecond. Confirm that exactly 1 booking succeeds and 9 are rejected gracefully without database state corruption.
+Prompt 16: Supabase Realtime Sync & Operator Toast Alerts (Live Overrides)
+code
+Text
+When an admin operator overrides a schedule in the backend (e.g., due to a ferry delay), travelers currently on active trips need to be notified instantly.
+
+Implement a real-time notification mechanism:
+1. Enable Supabase Realtime replication on the 'schedule_overrides' and 'traveler_alerts' tables.
+2. In the user-facing client application, create a global react-context hook (useRealtimeAlerts) that subscribes to changes in these tables filtered by the logged-in user's active 'booking_id'.
+3. When an operator triggers a schedule change, the client app must:
+   - Display a non-intrusive, real-time alert toast notifying them of the update (e.g., "Your ferry has been delayed by 30 mins; your cab pickup is updated automatically").
+   - Automatically update the itinerary UI timeline state in real-time without requiring a page refresh.
+4. Handle reconnect logic gracefully if the user has poor mobile connectivity (common on Havelock and Neil islands), queuing cached local alerts.
+Prompt 17: Multi-Gateway Webhook Idempotency & Reconciliation (Financial Safety)
+code
+Text
+Webhooks from payment providers (Stripe, Razorpay, Cashfree) can fail, arrive out of order, or deliver duplicate events. We must build a robust payment reconciliation engine.
+
+Modify the backend Edge Functions to handle payments:
+1. Create a centralized 'payment_events' database table to serve as an idempotency ledger. Columns: event_id (unique provider-supplied ID), provider, event_type, payload, processed_at, status (pending, completed, failed, duplicated).
+2. The webhook entry point must check if the incoming webhook's unique signature/event ID already exists in the ledger. If it does, immediately return a '200 OK' response to prevent processing duplicate webhooks and double-triggering bookings.
+3. Implement a state machine for payment statuses: Created -> Authorized -> Captured -> Refunded -> Chargeback.
+4. If a payment succeeds but the inventory allocation fails, the system must transition the booking status to 'manual_review_pending' and fire an automated Slack/email alert to the operations team, rather than leaving the system in an inconsistent state.
+Prompt 18: Dynamic Yield Optimization & Direct Commission Savings Matrix
+code
+Text
+Implement the analytical engine for the dynamic yield optimization dashboard. We need to clearly show operators their actual direct yield savings compared to OTAs (like Booking.com or MakeMyTrip, which charge 15-20% commission).
+
+1. Add configuration settings in the database for 'default_ota_commission_rate' (e.g., 18%) and specific commission overrides per hotel/provider.
+2. Create an administrative dynamic yield calculation dashboard in React:
+   - Show 'Gross Booking Value'.
+   - Show 'Direct Net Cost' (sum of direct costs of cabs + ferries + wholesale hotel rates).
+   - Calculate 'Bypassed OTA Commission' as: `(Gross Package Price * OTA Commission Rate)`.
+   - Calculate 'Actual Net Yield Margin' as: `(Gross Package Price - Direct Net Cost - Payment Gateway Fees)`.
+   - Provide interactive charts showing daily/weekly/monthly trends in direct savings, average order value (AOV), and high-yield upsell conversion rates.
+3. Export functionality: Allow operators to download a structured CSV report detailing transaction-level yield data for accounting.
+Prompt 19: End-to-End Test Suite for Edge Cases (The Final Stress Test)
+code
+Text
+Using Playwright or Cypress (whichever is configured, or write highly robust Jest/Vitest integration tests), create a comprehensive automated stress-test suite that specifically tests our systems under pressure:
+
+Write E2E test cases for:
+1. Simulating a checkout attempt when a user inputs conflicting cab and ferry times simultaneously (assert that the client UI blocks submission and the API rejects the request).
+2. Simulating a simultaneous admin override of a ferry departure while a traveler is actively viewing their itinerary page (assert that the client view updates seamlessly without losing UI state).
+3. Simulating a checkout with a manipulated, client-side modified package price (assert that the backend validation detects the price mismatch against database truth, rejects the payment creation, and logs a potential tampering flag).
+4. Simulating a partial database failure mid-booking process (assert that all related transactions roll back, leaving no orphaned booking records).
+Prompt 20: Legal & Operational Disclaimer Integration (SoW Risk Safeguards)
+code
+Text
+To safeguard the business against operational disruptions beyond its control (such as unpredictable ferry cancellations due to weather or government administrative orders), we must integrate legal disclaimers directly into key touchpoints of the app.
+
+Implement these updates:
+1. Create a structured terms-of-service block and a standard weather disclaimer component.
+2. Embed a clear "Weather & Operations Disclaimer" into:
+   - The final checkout review step before payment processing.
+   - The booking confirmation email template.
+   - The dynamic traveler itinerary timeline view (as a permanent informational banner).
+3. The disclaimer text must clearly state:
+   - Ferry schedules are subject to sea weather conditions, coast guard regulations, and port clearance authorities.
+   - Andaman Fiesta/The Agency acts as a booking facilitator and is not legally liable for delays, cancellations, or missed flights resulting from third-party transport disruptions.
+   - Any auxiliary modifications (e.g., changes to hotel dates or cab sync adjustments) resulting from weather delays are handled on a best-effort operational basis, subject to availability.
+4. Require the user to explicitly check an "I agree to the Weather & Ferry Interruption Terms" box on the Bespoke Trip Builder final payment step. Save the status of this acceptance (`terms_accepted: true`, `terms_accepted_at: timestamp`, `accepted_ip: ip_address`) inside the user's booking record in Supabase.

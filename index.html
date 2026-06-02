@@ -6,26 +6,44 @@
     <meta name="google-site-verification" content="19Z9MfWLfVnVeRsuEisaJ4d1umVlqy0tke4EWNA8lf0" />
     <title>Andaman &amp; Nicobar — Untouched Paradise</title>
     <meta name="description" content="Discover the untouched paradise of Andaman &amp; Nicobar Islands. Crystal waters, coral dreams, and timeless beauty await.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <meta name="author" content="Lovable" />
+
+    <!-- ── Performance: resource hints (Prompt 13) ─────────────────────── -->
+    <!-- DNS prefetch: resolve third-party hostnames before they're needed  -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://js.stripe.com" />
+    <link rel="dns-prefetch" href="https://api.ipify.org" />
+    <!-- Supabase project — replace xxxx with your project ref if known    -->
+    <link rel="dns-prefetch" href="https://supabase.co" />
+
+    <!-- Preconnect: open TCP + TLS to critical origins early              -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Stripe Elements must be loaded from js.stripe.com                 -->
+    <link rel="preconnect" href="https://js.stripe.com" crossorigin />
+
+    <!-- Critical font stylesheet — high priority, display=swap avoids FOIT -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Preload hero image format hint (Vite injects the real hashed filename;
+         add a <link rel="preload"> for your actual OG/hero image here once known) -->
+
+    <meta name="author" content="Andaman Fiesta" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0c2340" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Sitewide Open Graph (per-route Helmet overrides for JS-executing crawlers) -->
-    <meta property="og:type" content="website" />
+    <!-- Sitewide Open Graph -->
+    <meta property="og:type"      content="website" />
     <meta property="og:site_name" content="Andaman Fiesta" />
-    
-    
-    <meta property="og:url" content="https://andamanfiesta.com/" />
+    <meta property="og:url"       content="https://andamanfiesta.com/" />
+    <meta name="twitter:card"     content="summary_large_image" />
+    <meta name="twitter:site"     content="@andamanfiesta" />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@andamanfiesta" />
-    
-    
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -81,16 +99,19 @@
       }
     }
     </script>
-    <meta property="og:title" content="Andaman &amp; Nicobar — Untouched Paradise">
-  <meta name="twitter:title" content="Andaman &amp; Nicobar — Untouched Paradise">
-  <meta property="og:description" content="Discover the untouched paradise of Andaman &amp; Nicobar Islands. Crystal waters, coral dreams, and timeless beauty await.">
-  <meta name="twitter:description" content="Discover the untouched paradise of Andaman &amp; Nicobar Islands. Crystal waters, coral dreams, and timeless beauty await.">
-  <meta property="og:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66500cd6-d1b5-4c2d-b368-f92da76ef736/id-preview-ac4dd5c9--25794695-e23c-474f-a637-f79ebd085f20.lovable.app-1779588243724.png">
-  <meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66500cd6-d1b5-4c2d-b368-f92da76ef736/id-preview-ac4dd5c9--25794695-e23c-474f-a637-f79ebd085f20.lovable.app-1779588243724.png">
-</head>
+
+    <meta property="og:title"        content="Andaman &amp; Nicobar — Untouched Paradise">
+    <meta name="twitter:title"       content="Andaman &amp; Nicobar — Untouched Paradise">
+    <meta property="og:description"  content="Discover the untouched paradise of Andaman &amp; Nicobar Islands. Crystal waters, coral dreams, and timeless beauty await.">
+    <meta name="twitter:description" content="Discover the untouched paradise of Andaman &amp; Nicobar Islands. Crystal waters, coral dreams, and timeless beauty await.">
+    <meta property="og:image"        content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66500cd6-d1b5-4c2d-b368-f92da76ef736/id-preview-ac4dd5c9--25794695-e23c-474f-a637-f79ebd085f20.lovable.app-1779588243724.png">
+    <meta name="twitter:image"       content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66500cd6-d1b5-4c2d-b368-f92da76ef736/id-preview-ac4dd5c9--25794695-e23c-474f-a637-f79ebd085f20.lovable.app-1779588243724.png">
+  </head>
 
   <body>
     <div id="root"></div>
+    <!-- type="module" triggers native ES module loading — browser automatically
+         prioritises and defers this without render-blocking the page -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

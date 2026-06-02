@@ -1,18 +1,20 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Check, ChevronLeft, Loader2, Ship, Hotel, Car, Waves, MapPin, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStripePromise, formatINR } from "@/hooks/useStripe";
 import PaymentForm from "./PaymentForm";
 import BookingConfirmation from "./BookingConfirmation";
 import UpsellPanel from "./UpsellPanel";
+import WeatherDisclaimer from "@/components/WeatherDisclaimer";
 import { useItineraryCheckout } from "@/hooks/useItineraryCheckout";
-import type { GeneratedItinerary, ItinerarySegment } from "@/lib/itineraryEngine";
+import type { GeneratedItinerary } from "@/lib/itineraryEngine";
 import { format } from "date-fns";
 
 const STEPS = ["Add-ons", "Details", "Review", "Payment", "Done"];
@@ -36,6 +38,18 @@ function fmtTime(iso: string) {
   try { return format(new Date(iso), "HH:mm"); } catch { return ""; }
 }
 
+/** Fetch the client's public IP address for terms acceptance audit */
+async function fetchClientIp(): Promise<string | null> {
+  try {
+    const res = await fetch("https://api.ipify.org?format=json", { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.ip ?? null;
+  } catch {
+    return null;
+  }
+}
+
 interface ItineraryBookingFlowProps {
   itinerary: GeneratedItinerary;
   onCancel?: () => void;
@@ -46,18 +60,33 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
   const [details, setDetails] = useState<Details>(emptyDetails);
   const [upsellIds, setUpsellIds] = useState<string[]>([]);
   const [upsellTotal, setUpsellTotal] = useState(0);
+
+  // Terms acceptance state (Prompt 20)
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [clientIp, setClientIp] = useState<string | null>(null);
+
   const [checkoutResult, setCheckoutResult] = useState<{
     clientSecret: string;
     bookingId: string;
     depositAmount: number;
     totalPrice: number;
   } | null>(null);
+
   const { createCheckout, loading: checkoutLoading, error: checkoutError } = useItineraryCheckout(itinerary);
   const { stripePromise } = useStripePromise();
 
   const baseTotal = itinerary.total_price;
   const grandTotal = Math.round(baseTotal + upsellTotal);
   const depositAmount = checkoutResult?.depositAmount ?? Math.round(grandTotal * 0.5);
+
+  // Capture IP as soon as the user reaches the Review step
+  const handleReachReview = useCallback(async () => {
+    setStep(2);
+    if (!clientIp) {
+      const ip = await fetchClientIp();
+      setClientIp(ip);
+    }
+  }, [clientIp]);
 
   const detailsValid = useMemo(() => {
     if (details.guestName.trim().length < 3) return false;
@@ -67,6 +96,7 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
   }, [details]);
 
   const proceedToPayment = async () => {
+    if (!termsAccepted) return;
     const result = await createCheckout({
       guestName: details.guestName,
       guestEmail: details.guestEmail,
@@ -74,6 +104,9 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
       notes: details.notes,
       upsellOfferIds: upsellIds,
       depositMode: true,
+      termsAccepted: true,
+      termsAcceptedAt: new Date().toISOString(),
+      acceptedIp: clientIp ?? undefined,
     });
     if (result) {
       setCheckoutResult(result);
@@ -112,12 +145,9 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
         <div className="space-y-6">
           <div>
             <h2 className="font-display text-2xl font-bold">Enhance your journey</h2>
-            <p className="text-muted-foreground text-sm mt-1">
-              Optional premium add-ons tailored to your trip.
-            </p>
+            <p className="text-muted-foreground text-sm mt-1">Optional premium add-ons tailored to your trip.</p>
           </div>
 
-          {/* Itinerary summary */}
           <Card>
             <CardContent className="p-4">
               <h3 className="font-semibold text-sm mb-3">Your Itinerary</h3>
@@ -128,12 +158,8 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
                     <div key={i} className="flex items-center gap-2 text-xs">
                       <Icon className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                       <span className="flex-1 truncate">{seg.details.title}</span>
-                      <span className="text-muted-foreground whitespace-nowrap">
-                        {fmtTime(seg.start_time)}
-                      </span>
-                      {seg.details.warning && (
-                        <AlertTriangle className="h-3 w-3 text-destructive flex-shrink-0" />
-                      )}
+                      <span className="text-muted-foreground whitespace-nowrap">{fmtTime(seg.start_time)}</span>
+                      {seg.details.warning && <AlertTriangle className="h-3 w-3 text-destructive flex-shrink-0" />}
                     </div>
                   );
                 })}
@@ -167,10 +193,7 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
               travelerCount: itinerary.traveler_count,
               totalPrice: baseTotal,
             }}
-            onSelectionChange={(ids, total) => {
-              setUpsellIds(ids);
-              setUpsellTotal(total);
-            }}
+            onSelectionChange={(ids, total) => { setUpsellIds(ids); setUpsellTotal(total); }}
           />
 
           <div className="flex justify-between items-center p-4 bg-muted/30 rounded-xl">
@@ -238,7 +261,7 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
               <Button variant="outline" onClick={() => setStep(0)}>
                 <ChevronLeft className="h-4 w-4" /> Back
               </Button>
-              <Button disabled={!detailsValid} onClick={() => setStep(2)} size="lg">
+              <Button disabled={!detailsValid} onClick={handleReachReview} size="lg">
                 Review booking
               </Button>
             </div>
@@ -253,36 +276,64 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
             <div>
               <h2 className="font-display text-2xl font-bold">Confirm booking</h2>
             </div>
+
             <div className="grid sm:grid-cols-2 gap-2 text-sm">
-              <Row label="Guest" value={details.guestName} />
-              <Row label="Email" value={details.guestEmail} />
-              <Row label="Phone" value={details.guestPhone} />
+              <Row label="Guest"        value={details.guestName} />
+              <Row label="Email"        value={details.guestEmail} />
+              <Row label="Phone"        value={details.guestPhone} />
               <Row label="Travel dates" value={`${itinerary.start_date} → ${itinerary.end_date}`} />
-              <Row label="Travellers" value={String(itinerary.traveler_count)} />
-              <Row label="Hotel tier" value={itinerary.hotel_tier} />
+              <Row label="Travellers"   value={String(itinerary.traveler_count)} />
+              <Row label="Hotel tier"   value={itinerary.hotel_tier} />
             </div>
+
             <div className="rounded-xl border bg-muted/30 p-4 space-y-2">
-              <Row label="Base trip price" value={formatINR(baseTotal)} />
+              <Row label="Base trip price"        value={formatINR(baseTotal)} />
               {upsellTotal > 0 && <Row label="Add-ons" value={`+${formatINR(upsellTotal)}`} />}
               <Row label="Grand total (incl. GST)" value={formatINR(grandTotal)} strong />
-              <Row label="Deposit (50%)" value={formatINR(Math.round(grandTotal * 0.5))} strong />
-              <Row label="Balance due" value={formatINR(Math.round(grandTotal * 0.5))} muted />
+              <Row label="Deposit (50%)"           value={formatINR(Math.round(grandTotal * 0.5))} strong />
+              <Row label="Balance due"             value={formatINR(Math.round(grandTotal * 0.5))} muted />
               <p className="text-xs text-muted-foreground pt-1">
                 Deposit locks your itinerary. Balance is due 7 days before departure.
               </p>
             </div>
+
+            {/* Weather & Ferry Disclaimer (Prompt 20) */}
+            <WeatherDisclaimer variant="card" />
+
+            {/* Terms acceptance checkbox (Prompt 20) */}
+            <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/20 p-3">
+              <Checkbox
+                id="terms-accept"
+                checked={termsAccepted}
+                onCheckedChange={(v) => setTermsAccepted(v === true)}
+                className="mt-0.5"
+              />
+              <label htmlFor="terms-accept" className="text-sm leading-snug cursor-pointer select-none">
+                I have read and accept the{" "}
+                <strong>Weather &amp; Ferry Interruption Terms</strong> above.
+                I understand that ferry schedules are subject to coast guard and weather conditions
+                and that Andaman Fiesta is not liable for third-party transport disruptions.
+              </label>
+            </div>
+
             {checkoutError && (
               <p className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-3">
                 {checkoutError}
               </p>
             )}
+
             <div className="flex gap-3 justify-between">
               <Button variant="outline" onClick={() => setStep(1)} disabled={checkoutLoading}>
                 <ChevronLeft className="h-4 w-4" /> Back
               </Button>
-              <Button size="lg" onClick={proceedToPayment} disabled={checkoutLoading}>
+              <Button
+                size="lg"
+                onClick={proceedToPayment}
+                disabled={checkoutLoading || !termsAccepted}
+                title={!termsAccepted ? "Please accept the terms above to continue" : undefined}
+              >
                 {checkoutLoading ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> Securing reservation…</>
+                  <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Securing reservation…</>
                 ) : (
                   <>Pay deposit · {formatINR(Math.round(grandTotal * 0.5))}</>
                 )}
@@ -296,7 +347,7 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
       {step === 3 && checkoutResult && stripePromise && (
         <Card>
           <CardContent className="p-6">
-            <div className="mb-6">
+            <div className="mb-5">
               <h2 className="font-display text-2xl font-bold">Secure payment</h2>
               <p className="text-muted-foreground text-sm mt-1">
                 Deposit {formatINR(checkoutResult.depositAmount)} — locks your itinerary for 20 minutes.
@@ -308,9 +359,11 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
             >
               <PaymentForm depositAmount={checkoutResult.depositAmount} onSuccess={() => setStep(4)} />
             </Elements>
+            {/* Compact disclaimer shown at payment step too */}
+            <WeatherDisclaimer variant="compact" className="mt-4" />
             <button
               onClick={() => setStep(2)}
-              className="mt-4 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+              className="mt-3 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
             >
               <ChevronLeft className="h-3 w-3" /> Back to review
             </button>

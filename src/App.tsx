@@ -1,72 +1,124 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import FerryServices from "./pages/FerryServices";
-import CarRentals from "./pages/CarRentals";
-import Blog from "./pages/Blog";
-import DreamTrip from "./pages/DreamTrip";
-import Book from "./pages/Book";
-import PackageDetail from "./pages/PackageDetail";
-import SightseeingDetail from "./pages/SightseeingDetail";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
 import { AdminAuthProvider } from "./hooks/useAdminAuth";
 import { ProtectedAdminRoute } from "./components/admin/ProtectedAdminRoute";
-import AdminLogin from "./pages/admin/AdminLogin";
-import AdminLayout from "./pages/admin/AdminLayout";
-import BookingsPage from "./pages/admin/BookingsPage";
-import PackagesPage from "./pages/admin/PackagesPage";
-import AnalyticsPage from "./pages/admin/AnalyticsPage";
-import NotificationsPage from "./pages/admin/NotificationsPage";
-import AccountPage from "./pages/admin/AccountPage";
-import OperationsPage from "./pages/admin/OperationsPage";
-import YieldPage from "./pages/admin/YieldPage";
+import { RealtimeAlertsProvider } from "./hooks/useRealtimeAlerts";
 import ScrollToTop from "./components/ScrollToTop";
+import SkeletonPage, { AdminPageSkeleton } from "./components/SkeletonPage";
 
-const queryClient = new QueryClient();
+// ── Critical: eager-loaded (LCP path) ──────────────────────────────────────
+import Index from "./pages/Index";
+import AdminLogin from "./pages/admin/AdminLogin";
+
+// ── Marketing routes: lazy (code-split, non-blocking) ─────────────────────
+const FerryServices    = lazy(() => import("./pages/FerryServices"));
+const CarRentals       = lazy(() => import("./pages/CarRentals"));
+const Blog             = lazy(() => import("./pages/Blog"));
+const About            = lazy(() => import("./pages/About"));
+const Contact          = lazy(() => import("./pages/Contact"));
+const PackageDetail    = lazy(() => import("./pages/PackageDetail"));
+const SightseeingDetail = lazy(() => import("./pages/SightseeingDetail"));
+const NotFound         = lazy(() => import("./pages/NotFound"));
+
+// ── Interactive routes: lazy (heavy, only needed on demand) ───────────────
+const DreamTrip = lazy(() => import("./pages/DreamTrip"));
+const Book      = lazy(() => import("./pages/Book"));
+
+// ── Admin routes: lazy (all split into a separate chunk) ──────────────────
+const AdminLayout         = lazy(() => import("./pages/admin/AdminLayout"));
+const BookingsPage        = lazy(() => import("./pages/admin/BookingsPage"));
+const PackagesPage        = lazy(() => import("./pages/admin/PackagesPage"));
+const AnalyticsPage       = lazy(() => import("./pages/admin/AnalyticsPage"));
+const NotificationsPage   = lazy(() => import("./pages/admin/NotificationsPage"));
+const AccountPage         = lazy(() => import("./pages/admin/AccountPage"));
+const OperationsPage      = lazy(() => import("./pages/admin/OperationsPage"));
+const YieldPage           = lazy(() => import("./pages/admin/YieldPage"));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Stale-While-Revalidate: serve cached data instantly, refresh in background
+      staleTime: 2 * 60 * 1000,        // 2 min — package pricing, schedules
+      gcTime: 10 * 60 * 1000,           // keep cache for 10 min (gcTime replaces cacheTime in v5)
+      refetchOnWindowFocus: false,      // avoid unnecessary fetches on tab switch
+      retry: 2,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
-      <Sonner />
+      <Sonner richColors closeButton />
       <BrowserRouter>
         <ScrollToTop />
         <AdminAuthProvider>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/ferry" element={<FerryServices />} />
-            <Route path="/rentals" element={<CarRentals />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/dream-trip" element={<DreamTrip />} />
-            <Route path="/book" element={<Book />} />
-            <Route path="/packages/:slug" element={<PackageDetail />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedAdminRoute>
-                  <AdminLayout />
-                </ProtectedAdminRoute>
-              }
-            >
-              <Route index element={<BookingsPage />} />
-              <Route path="packages" element={<PackagesPage />} />
-              <Route path="operations" element={<OperationsPage />} />
-              <Route path="analytics" element={<AnalyticsPage />} />
-              <Route path="yield" element={<YieldPage />} />
-              <Route path="notifications" element={<NotificationsPage />} />
-              <Route path="account" element={<AccountPage />} />
-            </Route>
-            <Route path="/sightseeing/:slug" element={<SightseeingDetail />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          {/* RealtimeAlertsProvider: globally subscribes to schedule_overrides + traveler_alerts */}
+          <RealtimeAlertsProvider>
+            <Routes>
+              {/* ── Marketing ── */}
+              <Route path="/" element={<Index />} />
+              <Route path="/ferry" element={
+                <Suspense fallback={<SkeletonPage />}><FerryServices /></Suspense>
+              } />
+              <Route path="/rentals" element={
+                <Suspense fallback={<SkeletonPage />}><CarRentals /></Suspense>
+              } />
+              <Route path="/blog" element={
+                <Suspense fallback={<SkeletonPage />}><Blog /></Suspense>
+              } />
+              <Route path="/about" element={
+                <Suspense fallback={<SkeletonPage />}><About /></Suspense>
+              } />
+              <Route path="/contact" element={
+                <Suspense fallback={<SkeletonPage />}><Contact /></Suspense>
+              } />
+              <Route path="/packages/:slug" element={
+                <Suspense fallback={<SkeletonPage />}><PackageDetail /></Suspense>
+              } />
+              <Route path="/sightseeing/:slug" element={
+                <Suspense fallback={<SkeletonPage />}><SightseeingDetail /></Suspense>
+              } />
+
+              {/* ── Interactive ── */}
+              <Route path="/dream-trip" element={
+                <Suspense fallback={<SkeletonPage />}><DreamTrip /></Suspense>
+              } />
+              <Route path="/book" element={
+                <Suspense fallback={<SkeletonPage />}><Book /></Suspense>
+              } />
+
+              {/* ── Admin ── */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedAdminRoute>
+                    <Suspense fallback={<SkeletonPage />}>
+                      <AdminLayout />
+                    </Suspense>
+                  </ProtectedAdminRoute>
+                }
+              >
+                <Route index element={<Suspense fallback={<AdminPageSkeleton />}><BookingsPage /></Suspense>} />
+                <Route path="packages"      element={<Suspense fallback={<AdminPageSkeleton />}><PackagesPage /></Suspense>} />
+                <Route path="operations"    element={<Suspense fallback={<AdminPageSkeleton />}><OperationsPage /></Suspense>} />
+                <Route path="analytics"     element={<Suspense fallback={<AdminPageSkeleton />}><AnalyticsPage /></Suspense>} />
+                <Route path="yield"         element={<Suspense fallback={<AdminPageSkeleton />}><YieldPage /></Suspense>} />
+                <Route path="notifications" element={<Suspense fallback={<AdminPageSkeleton />}><NotificationsPage /></Suspense>} />
+                <Route path="account"       element={<Suspense fallback={<AdminPageSkeleton />}><AccountPage /></Suspense>} />
+              </Route>
+
+              <Route path="*" element={
+                <Suspense fallback={<SkeletonPage />}><NotFound /></Suspense>
+              } />
+            </Routes>
+          </RealtimeAlertsProvider>
         </AdminAuthProvider>
       </BrowserRouter>
     </TooltipProvider>
