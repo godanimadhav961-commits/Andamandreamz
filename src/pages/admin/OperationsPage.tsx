@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, lazy, Suspense } from "react";
+const BulkDataImporter = lazy(() => import("@/components/admin/BulkDataImporter"));
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import {
   Ship, Car, Hotel, Waves, AlertTriangle, CheckCircle2, Clock,
@@ -461,6 +462,15 @@ export default function OperationsPage() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Bulk Data Importer — CSV import for ferry schedules & cab rates */}
+      <div className="mt-8">
+        <Suspense fallback={
+          <div className="h-48 rounded-xl bg-muted/30 animate-pulse" />
+        }>
+          <BulkDataImporter />
+        </Suspense>
+      </div>
     </div>
   );
 }

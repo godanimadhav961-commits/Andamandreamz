@@ -1,0 +1,47 @@
+We are ready to add the final three high-value production features to our travel platform. You must implement them sequentially, ensuring all existing 28 edge cases and terms acceptance tests remain green, with zero TypeScript or build compilation errors.
+
+=========================================
+FEATURE 1: OFFLINE-FIRST PWA & ITINERARY CACHE
+=========================================
+1. Install and configure 'vite-plugin-pwa' (add to package.json and vite.config.ts).
+2. Set up a registerSW.ts or use the standard PWA entry point to register a robust service worker.
+3. Configure the service worker to cache essential static assets (CSS, JS, fonts, icons) and the application shell.
+4. Create an 'offline' state hook or React Context that detects when window.navigator.onLine changes.
+5. In your active traveler itinerary view, implement a cache-first local storage strategy:
+   - When the user is online, save their fetched itinerary, hotel details, cab assignments, and active alerts to localStorage/IndexedDB.
+   - When the user is offline, display this cached data automatically.
+   - Add a non-intrusive, styled "Offline Mode - Cached on [Timestamp]" banner at the top of the itinerary page when offline.
+6. Implement an offline action queue: if the traveler clicks 'mark alert as read' or attempts a state transition while offline, queue these database operations locally and execute them sequentially in the background when the browser returns online.
+
+=========================================
+FEATURE 2: HIGH-FIDELITY CLIENT-SIDE PDF EXPORTER
+=========================================
+1. Install 'jspdf' and 'html2canvas' (add to package.json) or configure a clean, CSS-based print-media layout that prints beautifully directly from the browser window.
+2. Add a styled "Export PDF" button on the Itinerary Preview page, Traveler Dashboard, and Admin Booking timeline.
+3. When clicked, generate a clean, multi-page, print-optimized PDF with the following:
+   - Header: Andaman Fiesta logo, Booking ID, and Traveler Name.
+   - Body: Clean day-by-day structured itinerary listing exact ferry times, cab transfer points, and curated hotel slot alerts.
+   - Footer: The mandatory Weather & Coast Guard Disclaimer (from Prompt 20) on the last page, followed by local island coordinator emergency phone numbers.
+4. Handle page breaks strictly: ensure no individual itinerary element or card is awkwardly split in half across page boundaries.
+
+=========================================
+FEATURE 3: ADMIN CSV SCHEDULE & RATE IMPORTER
+=========================================
+1. In the Admin Yield or Operations area, add a card titled "Bulk Data Importer".
+2. Build an upload field that accepts .csv files. Implement a clean, raw JavaScript string-splitting parser (or use papaparse) to parse the upload.
+3. Create two target modes: "Ferry Schedules" and "Cab Rates".
+4. Implement strict client-side validation *before* sending anything to the database:
+   - Ensure the required columns exist (e.g., date, route, time, price, island).
+   - Validate that island names belong strictly to 'Port Blair', 'Havelock', or 'Neil'.
+   - Validate date/time formats and numeric pricing bounds.
+   - If validation fails, do not write to the DB. Instead, display a red list of exact row numbers and errors (e.g., "Row 15: Invalid Island Name").
+5. If validation passes, upsert/insert the rows to Supabase.
+6. Add two buttons: "Download Ferry Template" and "Download Cab Template" which trigger downloads of pre-formatted, empty CSV files with the correct column headers so the admin knows the exact format.
+
+=========================================
+VERIFICATION PASSHOUSE
+=========================================
+Once all three features are written:
+1. Run a full TypeScript type-check to ensure there are no compiler errors.
+2. Run your existing test suite using 'npm run test' or vitest to ensure all 28 existing tests remain 100% green.
+3. Produce a clean build using 'npm run build' and confirm it compiles.

@@ -1,0 +1,45 @@
+This is our final "Feature Freeze and Code Hardening" sprint before we freeze the codebase for production release. You must perform a complete, deep-sweep of the entire codebase to resolve all gaps, polish the user experience, and ensure 100% of the site is active and functional.
+
+Perform the following tasks in order:
+
+=========================================
+TASK 1: DEAD LINK & BROKEN BUTTON AUDIT
+=========================================
+1. Scan all frontend files (under src/) for dead links (href="#", href="javascript:void(0)") and incomplete onClick handlers (e.g., empty arrow functions or basic console.logs).
+2. For every dead link or button found, you must either:
+   - Wire it up to a real, functional action (e.g., routing to the correct page, triggering the booking flow, opening a beautiful modal, or pushing a clean UI toast alert).
+   - If the button/link is completely useless or redundant, remove it from the UI to keep the interface clean and uncluttered.
+3. Check the header, footer, mobile navigation drawer, and admin sidebar. Ensure every single link routes to an active, working component with zero dead ends.
+
+=========================================
+TASK 2: PLACEHOLDER & LOREM IPSUM SCRUBBING
+=========================================
+1. Search the entire project (including metadata, static pages, and package descriptions) for the words: "Lorem Ipsum", "TODO", "FIXME", "Placeholder", "lorem", "ipsum", "test-user", or "temp".
+2. Replace all placeholder text with highly professional, realistic, and legally safe copy tailored to "Andaman Fiesta's 17-Year Premium Local Travel Legacy".
+3. Ensure all tour package details, hotel names, cab descriptions, and local island advisories use real, high-quality descriptive copy rather than mock data.
+
+=========================================
+TASK 3: INTEGRATE THE BESPOKE BUILDER COMPLETE FLOW
+=========================================
+1. Ensure the /dream-trip (Bespoke Trip Builder) page has zero static elements.
+2. If a user builds an itinerary, they must be able to click "Generate and Save Itinerary", which must:
+   - Call the Itinerary Engine.
+   - Save the generated itinerary draft to Supabase.
+   - Route them directly to the Itinerary Checkout page with the correct dynamic ID.
+   - Ensure the user does not hit any dead ends or passive "Wait 24 Hours for an Email" roadblocks.
+
+=========================================
+TASK 4: FINAL PRODUCTION COMPILE & TEST
+=========================================
+1. Run a final TypeScript typecheck ('npm run typecheck' or 'tsc --noEmit') to ensure 100% type safety.
+2. Run your entire test suite (vitest) to ensure all 28+ tests (including the new offline PWA, PDF, and CSV tests) pass perfectly.
+3. Run a final production build ('npm run build') to verify that Vite packages all assets and chunks cleanly without warnings.
+
+=========================================
+TASK 5: FINAL RELEASE REPORT GENERATION
+=========================================
+Upon completing the sweep and compile, write a comprehensive final release report in your response. This report must include:
+1. AN ACTIVE ROUTE INVENTORY: List all active public and admin URLs and their exact file locations.
+2. CLEAN-UP SUMMARY: A bulleted list of all dead buttons, links, and placeholders you found and how you fixed/removed them.
+3. VERIFIED FEATURES MATRIX: A final checklist mapping our core claims (Multi-Island Cab Sync, Concurrency Locking, Idempotency Webhooks, Margin Analytics, Terms Acceptance, Offline PWA, PDF Exporter, CSV Importer) to their exact implementing file paths.
+4. BUILD STATE: A declaration of the final build status, type-check status, and test suite pass rate.

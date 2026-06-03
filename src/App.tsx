@@ -7,6 +7,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AdminAuthProvider } from "./hooks/useAdminAuth";
 import { ProtectedAdminRoute } from "./components/admin/ProtectedAdminRoute";
 import { RealtimeAlertsProvider } from "./hooks/useRealtimeAlerts";
+import { OfflineProvider } from "./hooks/useOfflineState";
+import OfflineBanner from "./components/OfflineBanner";
 import ScrollToTop from "./components/ScrollToTop";
 import SkeletonPage, { AdminPageSkeleton } from "./components/SkeletonPage";
 
@@ -57,7 +59,9 @@ const App = () => (
       <Sonner richColors closeButton />
       <BrowserRouter>
         <ScrollToTop />
-        <AdminAuthProvider>
+        <OfflineProvider>
+          <OfflineBanner />
+          <AdminAuthProvider>
           {/* RealtimeAlertsProvider: globally subscribes to schedule_overrides + traveler_alerts */}
           <RealtimeAlertsProvider>
             <Routes>
@@ -119,7 +123,8 @@ const App = () => (
               } />
             </Routes>
           </RealtimeAlertsProvider>
-        </AdminAuthProvider>
+          </AdminAuthProvider>
+        </OfflineProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

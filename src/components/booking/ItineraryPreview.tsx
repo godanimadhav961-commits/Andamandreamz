@@ -1,9 +1,14 @@
+import { useRef } from "react";
 import { motion } from "framer-motion";
-import { Ship, Hotel, Car, Waves, MapPin, Clock, AlertCircle } from "lucide-react";
+import { Ship, Hotel, Car, Waves, MapPin, Clock, AlertCircle, FileDown } from "lucide-react";
 import type { GeneratedItinerary, ItinerarySegment } from "@/lib/itineraryEngine";
+import { usePdfExport } from "@/hooks/usePdfExport";
+import { Button } from "@/components/ui/button";
 
 interface ItineraryPreviewProps {
   itinerary: GeneratedItinerary;
+  bookingId?: string;
+  travelerName?: string;
 }
 
 const ISLAND_LABELS: Record<string, string> = {
@@ -132,44 +137,65 @@ function SegmentCard({ segment, index }: { segment: ItinerarySegment; index: num
   );
 }
 
-export default function ItineraryPreview({ itinerary }: ItineraryPreviewProps) {
+const ITINERARY_PRINT_ID = "andaman-itinerary-print-target";
+
+export default function ItineraryPreview({ itinerary, bookingId, travelerName }: ItineraryPreviewProps) {
   const days = groupSegmentsByDay(itinerary.segments);
+  const { exportPdf, exporting } = usePdfExport();
+  const _ref = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="space-y-6">
-      {days.map((day) => (
-        <motion.div
-          key={day.date}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: day.dayNumber * 0.1 }}
+    <div className="space-y-4">
+      {/* PDF Export button */}
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => exportPdf(ITINERARY_PRINT_ID, { bookingId, travelerName })}
+          disabled={exporting}
+          className="text-xs gap-1.5"
         >
-          {/* Day Header */}
-          <div className="flex items-center gap-3 mb-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm text-white"
-              style={{ background: "var(--gradient-ocean)" }}
-            >
-              D{day.dayNumber}
-            </div>
-            <div>
-              <p className="font-display font-semibold text-sm" style={{ color: "hsl(var(--foreground))" }}>
-                Day {day.dayNumber}
-              </p>
-              <p className="text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>
-                {formatDate(day.date)}
-              </p>
-            </div>
-          </div>
+          <FileDown size={14} />
+          {exporting ? "Generating PDF…" : "Export PDF"}
+        </Button>
+      </div>
 
-          {/* Segments */}
-          <div className="ml-2">
-            {day.segments.map((seg, idx) => (
-              <SegmentCard key={`${seg.sort_order}-${idx}`} segment={seg} index={idx} />
-            ))}
-          </div>
-        </motion.div>
-      ))}
+      {/* Printable content target */}
+      <div id={ITINERARY_PRINT_ID} ref={_ref} className="space-y-6 bg-white dark:bg-card p-4 rounded-xl">
+        {days.map((day) => (
+          <motion.div
+            key={day.date}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: day.dayNumber * 0.1 }}
+          >
+            {/* Day Header */}
+            <div className="flex items-center gap-3 mb-3">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm text-white"
+                style={{ background: "var(--gradient-ocean)" }}
+              >
+                D{day.dayNumber}
+              </div>
+              <div>
+                <p className="font-display font-semibold text-sm" style={{ color: "hsl(var(--foreground))" }}>
+                  Day {day.dayNumber}
+                </p>
+                <p className="text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>
+                  {formatDate(day.date)}
+                </p>
+              </div>
+            </div>
+
+            {/* Segments */}
+            <div className="ml-2">
+              {day.segments.map((seg, idx) => (
+                <SegmentCard key={`${seg.sort_order}-${idx}`} segment={seg} index={idx} />
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }
