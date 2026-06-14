@@ -95,7 +95,7 @@ export function RealtimeAlertsProvider({ bookingId, children }: RealtimeAlertsPr
     }
 
     const channelName = bookingId ? `alerts:${bookingId}` : "alerts:all";
-    let alertsFilter = bookingId ? `booking_id=eq.${bookingId}` : undefined;
+    const alertsFilter = bookingId ? `booking_id=eq.${bookingId}` : undefined;
 
     const channel = supabase.channel(channelName);
 

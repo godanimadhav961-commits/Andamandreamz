@@ -52,7 +52,9 @@ function loadQueue(): OfflineAction[] {
 function saveQueue(queue: OfflineAction[]) {
   try {
     localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-  } catch {}
+  } catch {
+    // ignore
+  }
 }
 
 export function OfflineProvider({ children }: { children: ReactNode }) {
@@ -93,7 +95,9 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         `${ITINERARY_CACHE_PREFIX}${key}`,
         JSON.stringify({ data, cachedAt: new Date().toISOString() })
       );
-    } catch {}
+    } catch {
+      // ignore
+    }
   }, []);
 
   const getCachedItinerary = useCallback(

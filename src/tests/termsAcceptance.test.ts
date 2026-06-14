@@ -57,7 +57,7 @@ describe("P20-1: WeatherDisclaimer — content accuracy", () => {
 describe("P20-2: Terms checkbox blocks checkout when unchecked", () => {
   it("proceedToPayment should not call createCheckout if termsAccepted = false", async () => {
     const createCheckout = vi.fn();
-    let termsAccepted = false; // simulates unchecked state
+    const termsAccepted = false; // simulates unchecked state
 
     const proceedToPayment = async () => {
       if (!termsAccepted) return; // guard from ItineraryBookingFlow
@@ -72,7 +72,7 @@ describe("P20-2: Terms checkbox blocks checkout when unchecked", () => {
     const createCheckout = vi.fn().mockResolvedValue({
       clientSecret: "pi_test_secret", bookingId: "b-123", depositAmount: 22500, totalPrice: 45000,
     });
-    let termsAccepted = true;
+    const termsAccepted = true;
 
     const proceedToPayment = async () => {
       if (!termsAccepted) return;

@@ -75,6 +75,20 @@ async function recalculatePrice(segments: SegmentInput[], upsellOfferIds: string
   return total;
 }
 
+async function cleanupPendingCheckout(bookingId?: string, itineraryId?: string): Promise<void> {
+  if (bookingId) {
+    await supabase.rpc("release_trip_inventory", { p_booking_id: bookingId }).catch(() => null);
+    await supabase.from("booking_upsells").delete().eq("booking_id", bookingId);
+  }
+  if (itineraryId) {
+    await supabase.from("itinerary_segments").delete().eq("itinerary_id", itineraryId);
+    await supabase.from("trip_itineraries").delete().eq("itinerary_id", itineraryId);
+  }
+  if (bookingId) {
+    await supabase.from("bookings").delete().eq("booking_id", bookingId);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return bad("Method not allowed", 405);
@@ -184,22 +198,31 @@ Deno.serve(async (req) => {
       .insert(segmentInserts);
     if (segErr) {
       console.error("segments insert failed", segErr);
-      // Don't abort — booking is valid, continue with payment
+      await cleanupPendingCheckout(booking.booking_id, itinerary.itinerary_id);
+      return bad("Could not create itinerary segments", 500);
     }
 
-    // Reserve inventory (non-blocking — conflicts silently logged)
+    // Reserve inventory before payment. Fail closed if any inventory lock cannot be held.
     try {
-      const { data: reserveResult } = await supabase.rpc("reserve_trip_inventory", {
+      const { data: reserveResult, error: reserveError } = await supabase.rpc("reserve_trip_inventory", {
         p_itinerary_id: itinerary.itinerary_id,
         p_booking_id: booking.booking_id,
         p_hold_duration_minutes: 20,
       });
+      if (reserveError) {
+        console.error("inventory reservation rpc failed", reserveError);
+        await cleanupPendingCheckout(booking.booking_id, itinerary.itinerary_id);
+        return bad("Inventory reservation failed. Please refresh availability and try again.", 409);
+      }
       if (reserveResult && !reserveResult.success) {
-        console.warn("inventory reserve conflicts", reserveResult.conflicts);
-        // Continue — payment still proceeds, ops dashboard shows conflict badge
+        console.warn("inventory reservation rejected", reserveResult.conflicts ?? reserveResult.error);
+        await cleanupPendingCheckout(booking.booking_id, itinerary.itinerary_id);
+        return bad("Inventory reservation failed. Please refresh availability and try again.", 409);
       }
     } catch (e) {
-      console.warn("reserve_trip_inventory error (non-fatal)", e);
+      console.error("inventory reservation threw", e);
+      await cleanupPendingCheckout(booking.booking_id, itinerary.itinerary_id);
+      return bad("Inventory reservation failed. Please refresh availability and try again.", 409);
     }
 
     // Add booking upsells

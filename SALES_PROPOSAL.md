@@ -19,7 +19,7 @@ I am writing to you as an external software architect who has specialized in the
 
 We have engineered **Frictionless Itinerary Logic** specifically for the Fiesta ecosystem. This isn't a generic platform; it is a specialized engine that auto-synchronizes **Private Ferries (Makruzz, Nautika)**, **multi-island cab networks (Port Blair, Havelock, Neil)**, and curated hotel check-ins via dedicated API nodes.
 
-This is the transition from manual coordination to **Operational Sovereignty**. By establishing **Zero-Latency Booking Velocity** and capturing margins currently lost to systemic friction, we ensure Andaman Fiesta remains the region’s primary **Digital Infrastructure Provider**.
+This is the transition from manual coordination to **Operational Sovereignty**. By establishing an **optimized booking velocity layer** and capturing margins currently lost to systemic friction, we ensure Andaman Fiesta remains the region’s primary **Digital Infrastructure Provider**.
 
 Are you available for a 15-minute consultation to review the **Strategic Capital Allocation** model required to secure your market leadership for the next decade?
 
@@ -60,8 +60,8 @@ Chief Architect | Strategic Infrastructure Group
 *   **Value:** Maintaining **Operational Sovereignty** over the traveler experience, ensuring a 0% refund rate on logistical failures.
 
 ### Slide 6: Strategic Tech Stack
-**Headline:** Zero-Latency Architecture.
-*   **Stack:** Vite/React for **Zero-Latency Booking Velocity** (minimizing lead abandonment).
+**Headline:** Optimized Booking Architecture.
+*   **Stack:** Vite/React PWA with lazy-loaded public and admin routes for fast client-side booking transitions (minimizing lead abandonment).
 *   **Backend:** Supabase for **Real-Time Inventory Sovereignty** (eliminating double-bookings and OTA dependency).
 
 ### Slide 7: Capital Optimization – Labor Efficiency
@@ -78,7 +78,7 @@ Chief Architect | Strategic Infrastructure Group
 **Headline:** Investing in Market Dominance.
 *   **Anchor Price (Total System Value):** ₹24,99,990
 *   **Flat Project Investment:** **₹19,99,990** (Complete one-time deployment of the Fiesta 2.0 Proprietary Infrastructure).
-*   **Isolated Operational Fee:** **$450/mo** — This **Post-Deployment Operational Upkeep Fee** is a separate retainer commencing 30 days post-launch to ensure sustained **Zero-Latency Velocity** and systems optimization.
+*   **Isolated Operational Fee:** **$450/mo** — This **Post-Deployment Operational Upkeep Fee** is a separate retainer commencing 30 days post-launch to ensure sustained performance monitoring and systems optimization.
 
 ### Slide 10: The Mandate
 **Headline:** Securing Your Digital Sovereignty.
@@ -105,12 +105,12 @@ To ensure the sustained performance of the **Proprietary Infrastructure** and ma
 
 ### A. Capital Optimization (Labor Savings)
 *   **Current Manual Process:** 4 hours per booking (High labor friction).
-*   **Fiesta 2.0 Process:** 1.5 hours per booking (**Zero-Latency Velocity**).
+*   **Fiesta 2.0 Process:** 1.5 hours per booking through faster itinerary generation and checkout flow.
 *   **Economic Impact per 100 Bookings:** 250 hours reclaimed. This represents significant direct capital recovery through redirected labor.
 
 ### B. The Revenue Engine (AOV & Conversion)
 *   **Real-Time Inventory Sovereignty:** By eliminating OTA leakage (where 15-20% is lost to commissions), direct yield increases significantly.
-*   **Zero-Latency Booking Velocity:** Reducing site load time and booking steps directly correlates to a **0.5% - 1% lift in conversion rates** among high-net-worth travelers.
+*   **Optimized Booking Velocity:** Reducing perceived load time and booking steps directly correlates to a **0.5% - 1% lift in conversion rates** among high-net-worth travelers.
 *   **Annual Impact (500 Travelers):** 
 *   **Net Revenue Gain:** **₹8,00,000+ per annum** (conservatively estimated via automated premium upsells and margin capture).
 

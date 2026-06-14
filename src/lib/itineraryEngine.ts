@@ -190,7 +190,7 @@ export async function generateItinerary(
   });
 
   // Build Day by Day
-  let currentDate = new Date(startDate);
+  const currentDate = new Date(startDate);
   let sortOrder = 1;
   let currentIsland: 'PB' | 'HL' | 'NL' = 'PB';
 
@@ -232,8 +232,8 @@ export async function generateItinerary(
   };
   
   // Track checkin segment references
-  let hotelCheckinSegments: Record<'PB' | 'HL' | 'NL', ItinerarySegment | null> = { PB: hotelStay1, HL: null, NL: null };
-  let hotelNights: Record<'PB' | 'HL' | 'NL', number> = { PB: 0, HL: 0, NL: 0 };
+  const hotelCheckinSegments: Record<'PB' | 'HL' | 'NL', ItinerarySegment | null> = { PB: hotelStay1, HL: null, NL: null };
+  const hotelNights: Record<'PB' | 'HL' | 'NL', number> = { PB: 0, HL: 0, NL: 0 };
   
   segments.push(hotelStay1);
   hotelNights['PB']++;

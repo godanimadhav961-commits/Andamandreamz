@@ -47,7 +47,7 @@ ${VIBES.join(", ")}
 const supabaseAdmin = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false } });
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-const PHONE_RE = /(\+?\d[\d\s\-]{8,}\d)/;
+const PHONE_RE = /(\+?\d[\d\s-]{8,}\d)/;
 const BUDGET_RE = /(?:₹|rs\.?|inr|usd|\$)\s?([\d,]{3,})|([\d]{2,3})\s?k\b|([\d]{1,3})\s?(?:lakh|lac|lacs)/i;
 
 function extractInsights(text: string) {
