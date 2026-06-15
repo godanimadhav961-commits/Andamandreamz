@@ -1,0 +1,10 @@
+node_modules
+.local
+.git
+.vercel
+dist
+dist-ssr
+.env
+.env.*
+*.log
+zipFile.zip
