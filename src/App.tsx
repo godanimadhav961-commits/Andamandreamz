@@ -39,6 +39,9 @@ const NotificationsPage   = lazy(() => import("./pages/admin/NotificationsPage")
 const AccountPage         = lazy(() => import("./pages/admin/AccountPage"));
 const OperationsPage      = lazy(() => import("./pages/admin/OperationsPage"));
 const YieldPage           = lazy(() => import("./pages/admin/YieldPage"));
+const LeadsPage           = lazy(() => import("./pages/admin/LeadsPage"));
+const InvoicesPage        = lazy(() => import("./pages/admin/InvoicesPage"));
+const InventoryAuditPage  = lazy(() => import("./pages/admin/InventoryAuditPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -112,6 +115,9 @@ const App = () => (
                 <Route index element={<Suspense fallback={<AdminPageSkeleton />}><BookingsPage /></Suspense>} />
                 <Route path="packages"      element={<Suspense fallback={<AdminPageSkeleton />}><PackagesPage /></Suspense>} />
                 <Route path="operations"    element={<Suspense fallback={<AdminPageSkeleton />}><OperationsPage /></Suspense>} />
+                <Route path="inventory"     element={<Suspense fallback={<AdminPageSkeleton />}><InventoryAuditPage /></Suspense>} />
+                <Route path="leads"         element={<Suspense fallback={<AdminPageSkeleton />}><LeadsPage /></Suspense>} />
+                <Route path="invoices"      element={<Suspense fallback={<AdminPageSkeleton />}><InvoicesPage /></Suspense>} />
                 <Route path="analytics"     element={<Suspense fallback={<AdminPageSkeleton />}><AnalyticsPage /></Suspense>} />
                 <Route path="yield"         element={<Suspense fallback={<AdminPageSkeleton />}><YieldPage /></Suspense>} />
                 <Route path="notifications" element={<Suspense fallback={<AdminPageSkeleton />}><NotificationsPage /></Suspense>} />

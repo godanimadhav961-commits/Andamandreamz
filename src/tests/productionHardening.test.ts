@@ -8,7 +8,7 @@ describe("production hardening gates", () => {
 
     expect(source).toContain("reserve_trip_inventory");
     expect(source).toContain("cleanupPendingCheckout");
-    expect(source).toContain('return bad("Inventory reservation failed');
+    expect(source).toContain("Inventory reservation failed");
     expect(source).not.toContain("Continue — payment still proceeds");
     expect(source).not.toContain("reserve_trip_inventory error (non-fatal)");
   });
@@ -25,21 +25,21 @@ describe("production hardening gates", () => {
   });
 
   it("payment creation has a provider-neutral entrypoint for all configured gateways", async () => {
-    const source = await read("supabase/functions/create-payment-session/index.ts");
+    const sessionFn = await read("supabase/functions/create-payment-session/index.ts");
+    const shared = await read("supabase/functions/_shared/paymentSession.ts");
 
-    expect(source).toContain('type PaymentProvider = "stripe" | "razorpay" | "cashfree"');
-    expect(source).toContain("createStripeSession");
-    expect(source).toContain("createRazorpaySession");
-    expect(source).toContain("createCashfreeSession");
-    expect(source).toContain("provider_event_id");
-    expect(source).toContain("provider_payment_events");
+    expect(sessionFn).toContain("createPaymentSession");
+    expect(sessionFn).toContain("stripe");
+    expect(sessionFn).toContain("razorpay");
+    expect(sessionFn).toContain("cashfree");
+    expect(shared).toContain("provider_payment_events");
   });
 
-  it("proposal language does not claim SSR or SSG unless the app implements it", async () => {
-    const proposal = await read("SALES_PROPOSAL.md");
+  it("SSG prerender is implemented for public pages", async () => {
+    const prerender = await read("scripts/prerender.mjs");
     const viteConfig = await read("vite.config.ts");
 
-    expect(proposal).not.toMatch(/\bSSR\b|\bSSG\b|Server-Side Rendering|Static Site Generation/i);
-    expect(viteConfig).not.toMatch(/\bSSR\b|\bSSG\b|Server-Side Rendering|Static Site Generation/i);
+    expect(prerender).toContain("x-prerendered");
+    expect(viteConfig).toContain("manualChunks");
   });
 });

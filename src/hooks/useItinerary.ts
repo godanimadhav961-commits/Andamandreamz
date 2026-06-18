@@ -8,55 +8,36 @@ export type SavedItinerary = {
   total_price: number;
   start_date: string;
   end_date: string;
+  draftToken?: string;
 };
 
 export function useSaveItinerary() {
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [draftToken, setDraftToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const saveToSupabase = useCallback(
-    async (input: ItineraryInput, itinerary: GeneratedItinerary): Promise<string | null> => {
+    async (_input: ItineraryInput, itinerary: GeneratedItinerary): Promise<string | null> => {
       setSaving(true);
       setError(null);
       try {
-        const { data: islands } = await supabase.from("islands").select("island_id, code");
-        const codeToId: Record<string, string> = {};
-        if (islands) islands.forEach((i) => (codeToId[i.code] = i.island_id));
-
-        const { data: itin, error: itinErr } = await supabase
-          .from("trip_itineraries")
-          .insert({
-            start_date: itinerary.start_date,
-            end_date: itinerary.end_date,
-            traveler_count: itinerary.traveler_count,
-            hotel_tier: itinerary.hotel_tier,
-            status: "draft",
-            total_price: itinerary.total_price,
-          })
-          .select()
-          .single();
-
-        if (itinErr || !itin) throw new Error(itinErr?.message ?? "Failed to save itinerary");
-
-        const segmentRows = itinerary.segments.map((seg) => ({
-          itinerary_id: itin.itinerary_id,
-          segment_type: seg.segment_type,
-          origin_island_id: codeToId[seg.origin_island_code] ?? null,
-          destination_island_id: codeToId[seg.destination_island_code] ?? null,
-          start_time: seg.start_time,
-          end_time: seg.end_time,
-          details: seg.details as Record<string, unknown>,
-          sort_order: seg.sort_order,
-        }));
-
-        const { error: segErr } = await supabase
-          .from("itinerary_segments")
-          .insert(segmentRows);
-        if (segErr) console.warn("segments insert error (non-fatal)", segErr);
-
-        setSavedId(itin.itinerary_id);
-        return itin.itinerary_id;
+        const { data, error: fnError } = await supabase.functions.invoke("create-draft-itinerary", {
+          body: {
+            startDate: itinerary.start_date,
+            endDate: itinerary.end_date,
+            travelerCount: itinerary.traveler_count,
+            hotelTier: itinerary.hotel_tier,
+            totalPrice: itinerary.total_price,
+            segments: itinerary.segments,
+          },
+        });
+        if (fnError || data?.error) {
+          throw new Error(data?.error ?? fnError?.message ?? "Failed to save draft");
+        }
+        setSavedId(data.itineraryId);
+        setDraftToken(data.draftToken);
+        return data.itineraryId;
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : "Unknown error";
         setError(msg);
@@ -65,10 +46,10 @@ export function useSaveItinerary() {
         setSaving(false);
       }
     },
-    []
+    [],
   );
 
-  return { saveToSupabase, saving, savedId, error };
+  return { saveToSupabase, saving, savedId, draftToken, error };
 }
 
 export function useActiveTrips() {
@@ -149,20 +130,60 @@ export function useScheduleOverrides(date?: string) {
       newArrival: string;
       reason: string;
       isManualException?: boolean;
+      appliedBy?: string;
+      severity?: string;
     }) => {
-      const { data, error } = await supabase.rpc("apply_ferry_override", {
-        p_ferry_schedule_id: params.ferryScheduleId,
+      const { data, error } = await supabase.rpc("apply_schedule_override", {
+        p_resource_type: "ferry",
+        p_resource_id: params.ferryScheduleId,
         p_override_date: params.overrideDate,
-        p_new_departure: params.newDeparture,
-        p_new_arrival: params.newArrival,
+        p_new_start: params.newDeparture,
+        p_new_end: params.newArrival,
         p_reason: params.reason,
         p_is_manual_exception: params.isManualException ?? false,
+        p_applied_by: params.appliedBy ?? null,
+        p_severity: params.severity ?? "info",
       });
       if (error) throw error;
       return data;
     },
-    []
+    [],
   );
 
-  return { overrides, loading, fetch, applyFerryOverride };
+  const previewOverride = useCallback(
+    async (params: {
+      resourceType: string;
+      resourceId: string;
+      overrideDate: string;
+      newStart: string;
+      newEnd: string;
+    }) => {
+      const { data, error } = await supabase.rpc("preview_schedule_override", {
+        p_resource_type: params.resourceType,
+        p_resource_id: params.resourceId,
+        p_override_date: params.overrideDate,
+        p_new_start: params.newStart,
+        p_new_end: params.newEnd,
+      });
+      if (error) throw error;
+      return data;
+    },
+    [],
+  );
+
+  return { overrides, loading, fetch, applyFerryOverride, previewOverride };
+}
+
+export function useInventoryAudit() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetch = useCallback(async () => {
+    setLoading(true);
+    const { data } = await supabase.from("inventory_audit_summary").select("*");
+    setRows(data ?? []);
+    setLoading(false);
+  }, []);
+
+  return { rows, loading, fetch };
 }

@@ -10,10 +10,15 @@ import { Check, ChevronLeft, Loader2, Ship, Hotel, Car, Waves, MapPin, AlertTria
 import { cn } from "@/lib/utils";
 import { useStripePromise, formatINR } from "@/hooks/useStripe";
 import PaymentForm from "./PaymentForm";
+import PaymentProviderSelector from "./PaymentProviderSelector";
+import RazorpayCheckout from "./RazorpayCheckout";
+import CashfreeCheckout from "./CashfreeCheckout";
 import BookingConfirmation from "./BookingConfirmation";
 import UpsellPanel from "./UpsellPanel";
 import WeatherDisclaimer from "@/components/WeatherDisclaimer";
-import { useItineraryCheckout } from "@/hooks/useItineraryCheckout";
+import { useItineraryCheckout, type CheckoutResult } from "@/hooks/useItineraryCheckout";
+import type { PaymentProvider } from "@/config/paymentConfig";
+import { PaymentConfig } from "@/config/paymentConfig";
 import type { GeneratedItinerary } from "@/lib/itineraryEngine";
 import { format } from "date-fns";
 
@@ -65,12 +70,9 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [clientIp, setClientIp] = useState<string | null>(null);
 
-  const [checkoutResult, setCheckoutResult] = useState<{
-    clientSecret: string;
-    bookingId: string;
-    depositAmount: number;
-    totalPrice: number;
-  } | null>(null);
+  const [paymentProvider, setPaymentProvider] = useState<PaymentProvider>(PaymentConfig.defaultProvider);
+
+  const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(null);
 
   const { createCheckout, loading: checkoutLoading, error: checkoutError } = useItineraryCheckout(itinerary);
   const { stripePromise } = useStripePromise();
@@ -107,6 +109,7 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
       termsAccepted: true,
       termsAcceptedAt: new Date().toISOString(),
       acceptedIp: clientIp ?? undefined,
+      paymentProvider,
     });
     if (result) {
       setCheckoutResult(result);
@@ -297,6 +300,13 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
               </p>
             </div>
 
+            {/* Payment provider selector */}
+            <PaymentProviderSelector
+              value={paymentProvider}
+              onChange={setPaymentProvider}
+              disabled={checkoutLoading}
+            />
+
             {/* Weather & Ferry Disclaimer (Prompt 20) */}
             <WeatherDisclaimer variant="card" />
 
@@ -344,7 +354,7 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
       )}
 
       {/* Step 3: Payment */}
-      {step === 3 && checkoutResult && stripePromise && (
+      {step === 3 && checkoutResult && checkoutResult.provider === "stripe" && stripePromise && checkoutResult.clientSecret && (
         <Card>
           <CardContent className="p-6">
             <div className="mb-5">
@@ -359,7 +369,6 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
             >
               <PaymentForm depositAmount={checkoutResult.depositAmount} onSuccess={() => setStep(4)} />
             </Elements>
-            {/* Compact disclaimer shown at payment step too */}
             <WeatherDisclaimer variant="compact" className="mt-4" />
             <button
               onClick={() => setStep(2)}
@@ -371,7 +380,38 @@ export default function ItineraryBookingFlow({ itinerary, onCancel }: ItineraryB
         </Card>
       )}
 
-      {step === 3 && checkoutResult && !stripePromise && (
+      {step === 3 && checkoutResult && checkoutResult.provider === "razorpay" && checkoutResult.orderId && checkoutResult.razorpayKeyId && (
+        <Card>
+          <CardContent className="p-6">
+            <h2 className="font-display text-2xl font-bold mb-4">Pay with Razorpay</h2>
+            <RazorpayCheckout
+              orderId={checkoutResult.orderId}
+              razorpayKeyId={checkoutResult.razorpayKeyId}
+              amount={checkoutResult.depositAmount}
+              customerName={details.guestName}
+              customerEmail={details.guestEmail}
+              customerPhone={details.guestPhone}
+              onSuccess={() => setStep(4)}
+            />
+            <WeatherDisclaimer variant="compact" className="mt-4" />
+          </CardContent>
+        </Card>
+      )}
+
+      {step === 3 && checkoutResult && checkoutResult.provider === "cashfree" && checkoutResult.paymentUrl && (
+        <Card>
+          <CardContent className="p-6">
+            <h2 className="font-display text-2xl font-bold mb-4">Pay with Cashfree</h2>
+            <CashfreeCheckout
+              paymentUrl={checkoutResult.paymentUrl}
+              amount={checkoutResult.depositAmount}
+            />
+            <WeatherDisclaimer variant="compact" className="mt-4" />
+          </CardContent>
+        </Card>
+      )}
+
+      {step === 3 && checkoutResult && checkoutResult.provider === "stripe" && !stripePromise && (
         <div className="text-center py-16 text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin mx-auto mb-3" /> Loading secure payment…
         </div>

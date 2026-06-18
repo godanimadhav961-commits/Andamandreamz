@@ -67,4 +67,25 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (id.includes("@stripe")) return "vendor-stripe";
+            if (id.includes("recharts") || id.includes("d3-")) return "vendor-charts";
+            if (id.includes("html2canvas") || id.includes("jspdf")) return "vendor-pdf";
+            if (id.includes("@radix-ui") || id.includes("lucide-react")) return "vendor-ui";
+            if (id.includes("@supabase")) return "vendor-supabase";
+            if (id.includes("framer-motion")) return "vendor-motion";
+            if (id.includes("date-fns")) return "vendor-dates";
+            return "vendor";
+          }
+          if (id.includes("/pages/admin/")) return "admin";
+          if (id.includes("/components/admin/")) return "admin";
+        },
+      },
+    },
+  },
 }));

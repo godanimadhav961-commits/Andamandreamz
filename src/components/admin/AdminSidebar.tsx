@@ -12,12 +12,15 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { CalendarCheck, Package, BarChart3, Bell, Settings, LogOut, Activity, TrendingUp } from "lucide-react";
+import { CalendarCheck, Package, BarChart3, Bell, Settings, LogOut, Activity, TrendingUp, FileText, Users, Warehouse } from "lucide-react";
 
 const items = [
   { title: "Bookings", url: "/admin", icon: CalendarCheck, end: true },
   { title: "Packages", url: "/admin/packages", icon: Package },
   { title: "Operations", url: "/admin/operations", icon: Activity },
+  { title: "Inventory", url: "/admin/inventory", icon: Warehouse },
+  { title: "Leads", url: "/admin/leads", icon: Users },
+  { title: "Invoices", url: "/admin/invoices", icon: FileText },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Yield & Margin", url: "/admin/yield", icon: TrendingUp },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },

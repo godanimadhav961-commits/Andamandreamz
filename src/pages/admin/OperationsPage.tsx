@@ -91,6 +91,14 @@ export default function OperationsPage() {
       toast({ title: "Missing times", description: "Enter new departure and arrival.", variant: "destructive" });
       return;
     }
+    if (overrideForm.manual && overrideForm.reason.trim().length < 10) {
+      toast({ title: "Reason required", description: "Manual exceptions need a detailed reason (min 10 characters).", variant: "destructive" });
+      return;
+    }
+    if (!overrideForm.manual && overrideForm.reason.trim().length < 3) {
+      toast({ title: "Reason required", description: "Provide a brief reason for the schedule change.", variant: "destructive" });
+      return;
+    }
     setApplyingOverride(true);
     try {
       const result = await applyFerryOverride({

@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { GeneratedItinerary } from "@/lib/itineraryEngine";
+import type { PaymentProvider } from "@/config/paymentConfig";
 
 type CheckoutInput = {
   guestName: string;
@@ -9,14 +10,18 @@ type CheckoutInput = {
   notes?: string;
   upsellOfferIds?: string[];
   depositMode?: boolean;
-  // Legal terms acceptance (Prompt 20)
   termsAccepted?: boolean;
-  termsAcceptedAt?: string;   // ISO-8601 timestamp from client
-  acceptedIp?: string;        // client public IP captured at accept-time
+  termsAcceptedAt?: string;
+  acceptedIp?: string;
+  paymentProvider?: PaymentProvider;
 };
 
-type CheckoutResult = {
-  clientSecret: string;
+export type CheckoutResult = {
+  provider: PaymentProvider;
+  clientSecret?: string | null;
+  paymentUrl?: string | null;
+  orderId?: string | null;
+  razorpayKeyId?: string | null;
   bookingId: string;
   itineraryId: string;
   depositAmount: number;
@@ -42,24 +47,24 @@ export function useItineraryCheckout(itinerary: GeneratedItinerary | null) {
           "create-itinerary-checkout",
           {
             body: {
-              guestName:       input.guestName,
-              guestEmail:      input.guestEmail,
-              guestPhone:      input.guestPhone,
-              startDate:       itinerary.start_date,
-              endDate:         itinerary.end_date,
-              travelerCount:   itinerary.traveler_count,
-              hotelTier:       itinerary.hotel_tier,
-              totalPrice:      itinerary.total_price,
-              segments:        itinerary.segments,
-              upsellOfferIds:  input.upsellOfferIds ?? [],
-              depositMode:     input.depositMode ?? true,
-              notes:           input.notes,
-              // Terms acceptance
-              termsAccepted:    input.termsAccepted ?? false,
-              termsAcceptedAt:  input.termsAcceptedAt,
-              acceptedIp:       input.acceptedIp,
+              guestName: input.guestName,
+              guestEmail: input.guestEmail,
+              guestPhone: input.guestPhone,
+              startDate: itinerary.start_date,
+              endDate: itinerary.end_date,
+              travelerCount: itinerary.traveler_count,
+              hotelTier: itinerary.hotel_tier,
+              totalPrice: itinerary.total_price,
+              segments: itinerary.segments,
+              upsellOfferIds: input.upsellOfferIds ?? [],
+              depositMode: input.depositMode ?? true,
+              notes: input.notes,
+              termsAccepted: input.termsAccepted ?? false,
+              termsAcceptedAt: input.termsAcceptedAt,
+              acceptedIp: input.acceptedIp,
+              paymentProvider: input.paymentProvider ?? "stripe",
             },
-          }
+          },
         );
         if (fnError || data?.error) {
           throw new Error(data?.error ?? fnError?.message ?? "Checkout failed");
@@ -73,7 +78,7 @@ export function useItineraryCheckout(itinerary: GeneratedItinerary | null) {
         setLoading(false);
       }
     },
-    [itinerary]
+    [itinerary],
   );
 
   return { createCheckout, loading, error };
