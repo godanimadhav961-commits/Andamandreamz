@@ -19,7 +19,7 @@ This matrix maps sales claims to implementation files, routes, database objects,
 | Claim | Status | Files | Route | DB/RPC | Test Proof |
 |-------|--------|-------|-------|--------|------------|
 | SSG/prerender public pages | Verified | `scripts/prerender.mjs`, `vite.config.ts` | `/`, `/ferry`, `/rentals`, `/blog`, `/about`, `/contact`, `/dream-trip` | - | `npm run build` prerendered 7 routes |
-| Lighthouse performance targets | Staging | `lighthouse.config.ts` | Public routes | - | Requires `npm run preview` + `npm run lighthouse` |
+| Lighthouse performance targets | Staging | `lighthouse.config.ts` | Public routes | - | Local run completed but performance target failed; production/staging optimization still required |
 | Manual JS chunk splitting | Verified | `vite.config.ts` | - | - | Build emitted `vendor-stripe`, `vendor-pdf`, `vendor-charts`, `vendor-supabase`, `admin` |
 | Lazy-load PDF/charts/admin | Verified | `vite.config.ts`, `src/App.tsx` | Admin lazy routes | - | Build chunk output |
 
@@ -91,6 +91,7 @@ This matrix maps sales claims to implementation files, routes, database objects,
 | Tests pass | Verified: `npm run test` completed on June 18, 2026 with 90/90 tests passing |
 | Lint zero errors | Verified: `npm run lint` completed on June 18, 2026 with 0 errors and 22 warnings |
 | SSG prerender | Verified: 7 routes prerendered |
+| Lighthouse local preview | Staging: `npm run lighthouse` completed, but scores were performance 32, accessibility 91, best practices 96, SEO 100; configured performance target is 85 |
 
 ## Staging Verification Checklist
 
@@ -107,7 +108,8 @@ This matrix maps sales claims to implementation files, routes, database objects,
 - [ ] Run `python tests/concurrency_pgbench.py` if `DATABASE_URL` is available
 - [ ] Verify anon user cannot select `inventory_reservations`
 - [ ] Verify ferry override creates cab/hotel alerts
-- [ ] Run `npm run preview` and `npm run lighthouse`
+- [x] Run `npm run preview` and `npm run lighthouse`
+- [ ] Improve Lighthouse performance to meet configured target 85
 
 ## Completion Target Summary
 
@@ -120,5 +122,5 @@ This matrix maps sales claims to implementation files, routes, database objects,
 | Payment provider dashboards | Staging |
 | Notification provider delivery | Staging |
 | Concurrency proof on staging DB | Staging |
-| Lighthouse targets | Staging |
+| Lighthouse targets | Staging: performance currently below target |
 | Production claim-ready sign-off | Staging |
